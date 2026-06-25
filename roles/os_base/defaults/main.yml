@@ -1,0 +1,8 @@
+---
+os_base_timezone: Etc/UTC
+os_base_packages:
+  - nftables
+  - ca-certificates
+  - curl
+  - acl
+  - needrestart

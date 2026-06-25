@@ -1,0 +1,14 @@
+---
+all:
+  children:
+    base_hosts:
+      hosts:
+        base-prod-test:
+          ansible_host: 192.0.2.10
+          ansible_user: acid
+          ansible_ssh_private_key_file: files/ssh/debian-nextcloud-deploy
+          ansible_ssh_common_args: "-F /dev/null -o IdentitiesOnly=yes -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no"  # noqa: yaml[line-length]
+          management_cidrs: ["10.0.0.0/8"]
+          firewall_allow_tcp: [80, 443]
+          firewall_trust_iifnames: ["podman*"]
+          firewall_forward_policy: accept

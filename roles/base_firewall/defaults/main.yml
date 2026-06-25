@@ -1,0 +1,11 @@
+---
+base_firewall_enabled: true
+base_firewall_table: base_filter
+base_firewall_priority: 0
+base_firewall_require_mgmt_cidrs: true
+# Cross-role contract vars — set by orchestrator group_vars, not this role.
+management_cidrs: []  # noqa: var-naming[no-role-prefix]
+firewall_allow_tcp: []  # noqa: var-naming[no-role-prefix]
+firewall_allow_tcp_mgmt: [22]  # noqa: var-naming[no-role-prefix]
+firewall_trust_iifnames: []  # noqa: var-naming[no-role-prefix]
+firewall_forward_policy: drop  # noqa: var-naming[no-role-prefix]

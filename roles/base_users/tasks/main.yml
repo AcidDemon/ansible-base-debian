@@ -1,0 +1,46 @@
+---
+- name: Create the ssh access groups
+  ansible.builtin.group:
+    name: "{{ item }}"
+    state: present
+  loop: [sshusers, fido2users]
+
+- name: Create the admin and deploy users (additive group membership)
+  ansible.builtin.user:
+    name: "{{ item }}"
+    groups: [sudo, sshusers]
+    append: true
+    shell: /bin/bash
+    create_home: true
+  loop:
+    - "{{ admin_user }}"
+    - "{{ deploy_user }}"
+
+- name: Install authorized_keys from the repo's public keys (additive, never exclusive)
+  ansible.posix.authorized_key:
+    user: "{{ item.0 }}"
+    key: "{{ lookup('file', item.1) }}"
+    state: present
+    exclusive: false
+  loop: "{{ [admin_user, deploy_user] | product(query('fileglob', base_users_ssh_dir ~ '/*.pub')) | list }}"
+  loop_control:
+    label: "{{ item.0 }} <- {{ item.1 | basename }}"
+  when: query('fileglob', base_users_ssh_dir ~ '/*.pub') | length > 0
+
+- name: Grant the deploy user passwordless sudo
+  ansible.builtin.copy:
+    dest: "/etc/sudoers.d/10-{{ deploy_user }}"
+    content: "{{ deploy_user }} ALL=(ALL) NOPASSWD:ALL\n"
+    owner: root
+    group: root
+    mode: "0440"
+    validate: "visudo -cf %s"
+
+- name: Grant the admin user sudo
+  ansible.builtin.copy:
+    dest: "/etc/sudoers.d/10-{{ admin_user }}"
+    content: "{{ admin_user }} ALL=(ALL) {{ 'NOPASSWD:ALL' if admin_sudo_nopasswd else 'ALL' }}\n"
+    owner: root
+    group: root
+    mode: "0440"
+    validate: "visudo -cf %s"

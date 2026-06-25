@@ -1,0 +1,37 @@
+#!/usr/sbin/nft -f
+# Managed by Ansible (base_firewall) — owns ONLY 'inet {{ base_firewall_table }}'.
+# Per-table replace: create-if-absent, delete, recreate. Other tables untouched.
+add table inet {{ base_firewall_table }}
+delete table inet {{ base_firewall_table }}
+table inet {{ base_firewall_table }} {
+    chain input {
+        type filter hook input priority {{ base_firewall_priority }}; policy drop;
+        ct state established,related accept
+        ct state invalid drop
+        iif "lo" accept
+        ip protocol icmp accept
+        ip6 nexthdr ipv6-icmp accept
+{% for ifn in firewall_trust_iifnames %}
+        iifname "{{ ifn }}" accept
+{% endfor %}
+{% for p in firewall_allow_tcp %}
+        tcp dport {{ p }} accept
+{% endfor %}
+{% for cidr in management_cidrs %}
+{% for p in firewall_allow_tcp_mgmt %}
+{% if ':' in cidr %}
+        ip6 saddr {{ cidr }} tcp dport {{ p }} accept
+{% else %}
+        ip saddr {{ cidr }} tcp dport {{ p }} accept
+{% endif %}
+{% endfor %}
+{% endfor %}
+    }
+    chain forward {
+        type filter hook forward priority {{ base_firewall_priority }}; policy {{ firewall_forward_policy }};
+        ct state established,related accept
+    }
+    chain output {
+        type filter hook output priority {{ base_firewall_priority }}; policy accept;
+    }
+}

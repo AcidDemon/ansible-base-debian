@@ -1,0 +1,40 @@
+---
+- name: Confirm target is Debian 13+
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['os_family'] == 'Debian'
+      - ansible_facts['distribution_major_version'] | int >= 13
+    fail_msg: >
+      This repo targets Debian 13 (Trixie); detected
+      {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}.
+    quiet: true
+
+- name: Set the timezone
+  community.general.timezone:
+    name: "{{ os_base_timezone }}"
+
+- name: Install base packages
+  ansible.builtin.apt:
+    name: "{{ os_base_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Set needrestart to list-only (no mid-play daemon bounces)
+  ansible.builtin.copy:
+    dest: /etc/needrestart/conf.d/10-base.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      # Managed by Ansible (os_base)
+      $nrconf{restart} = 'l';
+
+- name: Manage /etc/hosts
+  ansible.builtin.template:
+    src: hosts.j2
+    dest: /etc/hosts
+    owner: root
+    group: root
+    mode: "0644"
+    backup: true

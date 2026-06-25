@@ -1,0 +1,5 @@
+# Managed by Ansible (base_sysctl). Generic hardening only.
+# App-owned settings intentionally omitted here.
+{% for k, v in base_sysctl_settings | dictsort %}
+{{ k }} = {{ v }}
+{% endfor %}

@@ -1,0 +1,25 @@
+---
+- name: Verify base_sysctl keys
+  hosts: base_hosts
+  become: true
+  tasks:
+    - name: Apply base_sysctl
+      ansible.builtin.import_role:
+        name: base_sysctl
+    - name: Read the rendered base sysctl file
+      ansible.builtin.slurp:
+        src: /etc/sysctl.d/10-base.conf
+      register: f
+    - name: Assert generic keys present and forbidden keys absent
+      vars:
+        body: "{{ f.content | b64decode }}"
+      ansible.builtin.assert:
+        that:
+          - "'kernel.kptr_restrict' in body"
+          - "'net.ipv4.tcp_syncookies' in body"
+          - "'unprivileged_userns_clone' not in body"
+          - "'max_user_namespaces' not in body"
+          - "'ptrace_scope' not in body"
+          - "'rp_filter = 1' not in body"
+        fail_msg: "base_sysctl wrote a forbidden key or missed a generic one"
+        quiet: true

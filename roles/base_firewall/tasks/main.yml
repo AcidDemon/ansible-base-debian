@@ -1,0 +1,72 @@
+---
+- name: Refuse to apply with no management CIDRs (SSH lockout safety)
+  ansible.builtin.assert:
+    that:
+      - management_cidrs | length > 0
+      - firewall_allow_tcp_mgmt | length > 0
+    fail_msg: "management_cidrs or firewall_allow_tcp_mgmt is empty — applying would lock out SSH."
+    quiet: true
+  when:
+    - base_firewall_enabled | bool
+    - base_firewall_require_mgmt_cidrs | bool
+
+- name: Install nftables
+  ansible.builtin.apt:
+    name: nftables
+    state: present
+  when: base_firewall_enabled | bool
+
+- name: Ensure the nftables drop-in dir exists
+  ansible.builtin.file:
+    path: /etc/nftables.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  when: base_firewall_enabled | bool
+
+- name: Install /etc/nftables.conf (include drop-ins, never flush)
+  ansible.builtin.template:
+    src: nftables.conf.j2
+    dest: /etc/nftables.conf
+    owner: root
+    group: root
+    mode: "0755"
+    backup: true
+  when: base_firewall_enabled | bool
+  notify: Reload nftables
+
+- name: Render the base_filter drop-in
+  ansible.builtin.template:
+    src: base_filter.nft.j2
+    dest: "/etc/nftables.d/{{ base_firewall_table }}.nft"
+    owner: root
+    group: root
+    mode: "0644"
+    validate: "nft -c -f %s"
+  when: base_firewall_enabled | bool
+  notify: Reload nftables
+
+- name: Enable nftables.service (persist across reboot)
+  ansible.builtin.systemd_service:
+    name: nftables
+    enabled: true
+    state: started
+  when: base_firewall_enabled | bool
+
+# Self-heal: the handler only loads on a file change. If the kernel ruleset was
+# wiped (manual flush, etc.) but the files are unchanged, load it anyway.
+- name: Detect whether base_filter is loaded
+  ansible.builtin.command: "nft list table inet {{ base_firewall_table }}"
+  register: base_firewall_loaded
+  changed_when: false
+  failed_when: false
+  when: base_firewall_enabled | bool
+
+- name: Load the ruleset if the table is absent
+  ansible.builtin.systemd_service:
+    name: nftables
+    state: reloaded
+  when:
+    - base_firewall_enabled | bool
+    - base_firewall_loaded.rc != 0

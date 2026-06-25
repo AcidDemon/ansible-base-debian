@@ -1,0 +1,4 @@
+#!/usr/sbin/nft -f
+# Managed by Ansible (base_firewall). NO 'flush ruleset' — other tools keep their
+# own named tables and must survive reloads.
+include "/etc/nftables.d/*.nft"

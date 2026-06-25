@@ -1,0 +1,43 @@
+---
+- name: Verify base_firewall coexistence + contract
+  hosts: base_hosts
+  become: true
+  tasks:
+    - name: Ensure nftables is installed (fresh VM has no nft yet)
+      ansible.builtin.apt:
+        name: nftables
+        state: present
+        update_cache: true
+
+    - name: Pre-seed a dummy fail2ban table (must survive base_firewall apply)
+      ansible.builtin.command: nft add table inet f2b-table
+      changed_when: false
+
+    - name: Apply base_firewall via site.yml
+      ansible.builtin.import_role:
+        name: base_firewall
+
+    - name: Dump the base_filter table
+      ansible.builtin.command: nft list table inet base_filter
+      register: bf
+      changed_when: false
+
+    - name: Confirm the dummy f2b-table still exists (NOT flushed)
+      ansible.builtin.command: nft list table inet f2b-table
+      register: f2b
+      changed_when: false
+
+    - name: Assert the contract holds
+      ansible.builtin.assert:
+        that:
+          - "'policy drop' in bf.stdout"
+          - "'ct state established,related accept' in bf.stdout"
+          - "'tcp dport 22' in bf.stdout"
+          - "'ip saddr' in bf.stdout"
+          - f2b.rc == 0
+        fail_msg: "base_filter missing deny-by-default/saddr-scoped-ssh rule, or f2b-table was flushed"
+        quiet: true
+
+    - name: Cleanup the dummy table
+      ansible.builtin.command: nft delete table inet f2b-table
+      changed_when: false

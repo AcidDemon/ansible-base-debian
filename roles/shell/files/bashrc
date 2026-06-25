@@ -1,0 +1,157 @@
+# .bashrc
+
+# Source global definitions
+if [ -f /etc/bashrc ]; then
+    . /etc/bashrc
+fi
+
+# User specific environment
+if ! [[ "$PATH" =~ "$HOME/.local/bin:$HOME/bin:" ]]; then
+    PATH="$HOME/.local/bin:$HOME/bin:$PATH"
+fi
+export PATH
+
+# Uncomment the following line if you don't like systemctl's auto-paging feature:
+# export SYSTEMD_PAGER=
+
+# Editor/Pager defaults
+if command -v nvim >/dev/null 2>&1; then
+    export EDITOR=nvim VISUAL=nvim
+elif command -v vim >/dev/null 2>&1; then
+    export EDITOR=vim VISUAL=vim
+else
+    export EDITOR=vi VISUAL=vi
+fi
+
+export PAGER=less
+export LESS='-RFX'
+
+# --- History ---
+shopt -s histappend cmdhist
+export HISTCONTROL=ignoreboth:erasedups
+export HISTSIZE=50000
+export HISTFILESIZE=200000
+export HISTFILEFORMAT='%F %T '
+# Merge history between sessions
+PROMPT_COMMAND='history -a; history -n; '"${PROMPT_COMMAND:-:}"
+
+# --- Completion ---
+if [[ -r /etc/bash_completion ]]; then
+    # shellcheck disable=SC1091
+    source /etc/bash_completion
+elif [[ -r /usr/share/bash-completion/bash_completion ]]; then
+    # shellcheck disable=SC1091
+    source /usr/share/bash-completion/bash_completion
+fi
+
+# --- Colors ---
+if command -v dircolors >/dev/null 2>&1; then
+    eval "$(dircolors -b 2>/dev/null)"
+fi
+alias ls='ls --color=auto'
+alias grep='grep --color=auto'
+alias egrep='egrep --color=auto'
+alias fgrep='fgrep --color=auto'
+
+# User specific aliases and functions
+## Safety
+alias rm='rm -i'
+alias cp='cp -i'
+alias mv='mv -i'
+
+alias ll='ls -lah'
+alias la='ls -A'
+alias l='ls -lh'
+alias path='printf "%s\n" "${PATH//:/\n}"'
+alias dfh='df -hT'
+alias duh='du -h --max-depth=1'
+alias freeh='free -h'
+
+alias ports='ss -tulpn'
+alias psg='ps aux | grep -i --line-buffered'
+alias jctl='journalctl -xe'
+alias jfu='journalctl -fu'
+
+alias c='clear'
+alias h='history'
+alias e='exit'
+
+alias ..='cd ..'
+alias ...='cd ../..'
+alias ....='cd ../../..'
+alias .....='cd ../../../..'
+alias ......='cd ../../../../..'
+
+# Networking helpers
+alias ipa='ip -c a'
+alias ipr='ip -c r'
+alias pingg='ping -c 5 1.1.1.1'
+
+# Sudo convenience
+alias svi='sudo -E ${EDITOR}'
+alias root='sudo -i'
+
+# Small functions
+mkcd() { mkdir -p -- "$1" && cd -- "$1" || return; }
+
+extract() {
+    [[ -f "$1" ]] || {
+        echo "extract: file not found: $1" >&2
+        return 1
+    }
+    case "$1" in
+    *.tar.bz2 | *.tbz2) tar xjf "$1" ;;
+    *.tar.gz | *.tgz) tar xzf "$1" ;;
+    *.tar.xz | *.txz) tar xJf "$1" ;;
+    *.tar) tar xf "$1" ;;
+    *.zip) unzip "$1" ;;
+    *.gz) gunzip "$1" ;;
+    *.bz2) bunzip2 "$1" ;;
+    *.xz) unxz "$1" ;;
+    *)
+        echo "extract: don't know how to extract: $1" >&2
+        return 2
+        ;;
+    esac
+}
+
+# Get the primary IPv4 and IPv6 addresses
+_extip_fetch() {
+    local family="$1" url ip
+    shift || true
+
+    command -v curl >/dev/null 2>&1 || {
+        echo "curl not installed" >&2
+        return 1
+    }
+
+    for url in "https://api.ipify.org" "https://icanhazip.com" "https://ifconfig.me/ip"; do
+        ip="$(curl -fsS ${family} --max-time 2 "$url" 2>/dev/null | tr -d '\r\n' || true)"
+        [[ -n "$ip" ]] && {
+            echo "$ip"
+            return 0
+        }
+    done
+    return 1
+}
+
+extip4() { _extip_fetch -4; }
+extip6() { _extip_fetch -6; }
+
+# Print both (if available). Prefer v4 first.
+extip() {
+    local v4 v6
+    v4="$(extip4 2>/dev/null || true)"
+    v6="$(extip6 2>/dev/null || true)"
+
+    [[ -n "$v4" ]] && echo "IPv4: $v4"
+    [[ -n "$v6" ]] && echo "IPv6: $v6"
+
+    [[ -n "$v4$v6" ]] || return 1
+}
+
+# Auto attach tmux on interactive SSH ($- guard: never hijack non-interactive
+# shells like Ansible become over a PTY)
+if [[ $- == *i* && -n "${SSH_CONNECTION:-}" && -z "${TMUX:-}" && -t 1 ]] && command -v tmux >/dev/null 2>&1; then
+    [[ -n "${NO_TMUX:-}" ]] || exec tmux new -A -s main
+fi

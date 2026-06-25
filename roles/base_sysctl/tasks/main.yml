@@ -1,0 +1,20 @@
+---
+- name: Render generic base sysctls
+  ansible.builtin.template:
+    src: 10-base.conf.j2
+    dest: /etc/sysctl.d/10-base.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload base sysctl
+
+- name: Apply each base sysctl now
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
+    sysctl_file: /etc/sysctl.d/10-base.conf
+    sysctl_set: true
+    reload: true
+  loop: "{{ base_sysctl_settings | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"

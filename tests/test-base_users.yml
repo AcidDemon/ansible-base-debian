@@ -1,0 +1,26 @@
+---
+- name: Verify base_users groups + users + sudo
+  hosts: base_hosts
+  become: true
+  vars:
+    deploy_user: ansible
+  tasks:
+    - name: Apply base_users
+      ansible.builtin.import_role:
+        name: base_users
+    - name: Read group + sudoers state
+      ansible.builtin.command: "getent group sshusers fido2users"
+      register: grps
+      changed_when: false
+    - name: Confirm the deploy sudoers drop-in is valid
+      ansible.builtin.command: "visudo -cf /etc/sudoers.d/10-ansible"
+      register: sudochk
+      changed_when: false
+    - name: Assert groups exist and sudoers is valid
+      ansible.builtin.assert:
+        that:
+          - "'sshusers' in grps.stdout"
+          - "'fido2users' in grps.stdout"
+          - "'parsed OK' in sudochk.stdout or sudochk.rc == 0"
+        fail_msg: "base_users did not create groups or wrote invalid sudoers"
+        quiet: true

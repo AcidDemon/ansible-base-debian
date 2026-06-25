@@ -1,0 +1,3 @@
+---
+base_updates_enabled: true
+base_updates_hold_packages: []   # app layers add their runtimes (podman, runsc, ...)

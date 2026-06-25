@@ -1,0 +1,23 @@
+---
+# Single source of truth for admin reachability (firewall 22-allow + later f2b/crowdsec whitelists).
+management_cidrs: ["10.0.0.0/8"]
+# Firewall contract — effective sets base_firewall renders. On a multi-app host the
+# orchestrator composes these as the union of each layer's *_firewall_* vars.
+firewall_allow_tcp: []
+ssh_port: 22                             # shared with ssh_hardening; base opens exactly this from mgmt
+firewall_allow_tcp_mgmt: ["{{ ssh_port }}"]
+firewall_trust_iifnames: []
+firewall_forward_policy: drop
+os_base_timezone: Etc/UTC
+# identity (inventory-wide; base_users + the dotfile roles read these)
+admin_user: acid
+deploy_user: ansible
+
+# dev-env baseline
+base_packages: [vim, git, tmux, curl, ca-certificates, htop, rsync, jq]
+git_user_name: "ops"
+git_user_email: "ops@example.com"
+# users that receive the dotfiles (name + home)
+target_users:
+  - { name: root, home: /root }
+  - { name: "{{ admin_user }}", home: "/home/{{ admin_user }}" }
