@@ -17,12 +17,22 @@ table inet {{ base_firewall_table }} {
 {% for p in firewall_allow_tcp %}
         tcp dport {{ p }} accept
 {% endfor %}
+{% for p in firewall_allow_udp %}
+        udp dport {{ p }} accept
+{% endfor %}
 {% for cidr in management_cidrs %}
 {% for p in firewall_allow_tcp_mgmt %}
 {% if ':' in cidr %}
         ip6 saddr {{ cidr }} tcp dport {{ p }} accept
 {% else %}
         ip saddr {{ cidr }} tcp dport {{ p }} accept
+{% endif %}
+{% endfor %}
+{% for p in firewall_allow_udp_mgmt %}
+{% if ':' in cidr %}
+        ip6 saddr {{ cidr }} udp dport {{ p }} accept
+{% else %}
+        ip saddr {{ cidr }} udp dport {{ p }} accept
 {% endif %}
 {% endfor %}
 {% endfor %}

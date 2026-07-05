@@ -7,5 +7,7 @@ base_firewall_require_mgmt_cidrs: true
 management_cidrs: []  # noqa: var-naming[no-role-prefix]
 firewall_allow_tcp: []  # noqa: var-naming[no-role-prefix]
 firewall_allow_tcp_mgmt: [22]  # noqa: var-naming[no-role-prefix]
+firewall_allow_udp: []  # noqa: var-naming[no-role-prefix]
+firewall_allow_udp_mgmt: []  # noqa: var-naming[no-role-prefix]
 firewall_trust_iifnames: []  # noqa: var-naming[no-role-prefix]
 firewall_forward_policy: drop  # noqa: var-naming[no-role-prefix]

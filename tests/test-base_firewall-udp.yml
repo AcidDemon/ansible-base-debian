@@ -1,0 +1,25 @@
+---
+- name: base_firewall UDP allow renders
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    base_firewall_table: base_filter
+    base_firewall_priority: 0
+    management_cidrs: ["10.0.0.0/8"]
+    firewall_allow_tcp: []
+    firewall_allow_tcp_mgmt: [22]
+    firewall_allow_udp: [5353]
+    firewall_allow_udp_mgmt: [5353]
+    firewall_trust_iifnames: []
+    firewall_forward_policy: drop
+  tasks:
+    - name: Render template
+      ansible.builtin.set_fact:
+        rendered: "{{ lookup('template', '/home/acid/Workspace/repos/ansible-base-debian/roles/base_firewall/templates/base_filter.nft.j2') }}"
+    - name: Public UDP rule present
+      ansible.builtin.assert:
+        that: "'udp dport 5353 accept' in rendered"
+    - name: Mgmt-scoped UDP rule present
+      ansible.builtin.assert:
+        that: "'ip saddr 10.0.0.0/8 udp dport 5353 accept' in rendered"
