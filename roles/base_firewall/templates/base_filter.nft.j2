@@ -36,6 +36,22 @@ table inet {{ base_firewall_table }} {
 {% endif %}
 {% endfor %}
 {% endfor %}
+{% for cidr in firewall_service_cidrs %}
+{% for p in firewall_allow_tcp_svc %}
+{% if ':' in cidr %}
+        ip6 saddr {{ cidr }} tcp dport {{ p }} accept
+{% else %}
+        ip saddr {{ cidr }} tcp dport {{ p }} accept
+{% endif %}
+{% endfor %}
+{% for p in firewall_allow_udp_svc %}
+{% if ':' in cidr %}
+        ip6 saddr {{ cidr }} udp dport {{ p }} accept
+{% else %}
+        ip saddr {{ cidr }} udp dport {{ p }} accept
+{% endif %}
+{% endfor %}
+{% endfor %}
     }
     chain forward {
         type filter hook forward priority {{ base_firewall_priority }}; policy {{ firewall_forward_policy }};

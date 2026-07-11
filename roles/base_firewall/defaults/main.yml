@@ -9,5 +9,11 @@ firewall_allow_tcp: []  # noqa: var-naming[no-role-prefix]
 firewall_allow_tcp_mgmt: [22]  # noqa: var-naming[no-role-prefix]
 firewall_allow_udp: []  # noqa: var-naming[no-role-prefix]
 firewall_allow_udp_mgmt: []  # noqa: var-naming[no-role-prefix]
+# Service tier: ports opened to specific client CIDRs (distinct from mgmt/SSH).
+# e.g. an AD DC exposing LDAP/Kerberos/DNS to a domain subnet. ponytail: per-CIDR
+# port lists (a cidr->ports map) if a service ever needs different ports per subnet.
+firewall_service_cidrs: []  # noqa: var-naming[no-role-prefix]
+firewall_allow_tcp_svc: []  # noqa: var-naming[no-role-prefix]
+firewall_allow_udp_svc: []  # noqa: var-naming[no-role-prefix]
 firewall_trust_iifnames: []  # noqa: var-naming[no-role-prefix]
 firewall_forward_policy: drop  # noqa: var-naming[no-role-prefix]

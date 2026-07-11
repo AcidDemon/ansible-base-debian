@@ -1,5 +1,5 @@
 ---
 # Dev entrypoint (not shipped in the collection; see build_ignore in galaxy.yml).
-# The real play lives in playbooks/site.yml so it can ship as acidnetworks.base.site.
+# The real play lives in playbooks/site.yml so it can ship as acidnetworks.base_debian.site.
 - name: Apply the Debian baseline
   ansible.builtin.import_playbook: playbooks/site.yml

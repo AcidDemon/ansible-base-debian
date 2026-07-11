@@ -1,7 +1,7 @@
 ---
 namespace: acidnetworks
-name: base
-version: 0.1.0
+name: base_debian
+version: 0.2.0
 readme: README.md
 authors:
   - AcidDemon <c.schlueter@acidnetworks.net>

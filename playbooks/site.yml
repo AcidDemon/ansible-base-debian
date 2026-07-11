@@ -1,12 +1,12 @@
 ---
-# Shipped in the collection -> callable by consumers as `acidnetworks.base.site`.
+# Shipped in the collection -> callable by consumers as `acidnetworks.base_debian.site`.
 # `collections:` scopes the short role names below to this collection, so they resolve
-# to acidnetworks.base.* whether installed as a collection or run standalone (roles/).
+# to acidnetworks.base_debian.* whether installed as a collection or run standalone (roles/).
 - name: Apply the Debian baseline
   hosts: base_hosts
   become: true
   collections:
-    - acidnetworks.base
+    - acidnetworks.base_debian
   roles:
     - os_base
     - base_users
