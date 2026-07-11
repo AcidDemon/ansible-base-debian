@@ -1,0 +1,37 @@
+---
+namespace: acidnetworks
+name: base
+version: 0.1.0
+readme: README.md
+authors:
+  - AcidDemon <c.schlueter@acidnetworks.net>
+description: >-
+  Debian baseline layer: OS defaults, users and SSH keys, package baseline,
+  shell/editor/git dotfiles, sysctl, unattended-upgrades and an nftables host firewall.
+license:
+  - MIT
+tags:
+  - debian
+  - baseline
+  - system
+repository: https://github.com/AcidDemon/ansible-base-debian
+dependencies:
+  community.general: "*"
+  ansible.posix: "*"
+# Ship only roles/ + playbooks/ + README/LICENSE. Everything below is dev scaffolding
+# or secrets and must NOT enter the artifact — especially files/ (committed deploy keys).
+build_ignore:
+  - .ansible
+  - .superpowers
+  - .git
+  - .gitignore
+  - .envrc
+  - .yamllint
+  - ansible.cfg
+  - requirements.yml
+  - site.yml
+  - inventory
+  - files
+  - tests
+  - playbooks/roles
+  - "*.tar.gz"
