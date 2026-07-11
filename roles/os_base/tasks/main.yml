@@ -9,6 +9,11 @@
       {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}.
     quiet: true
 
+- name: Set the hostname
+  ansible.builtin.hostname:
+    name: "{{ os_base_hostname }}"
+  when: os_base_hostname | length > 0
+
 - name: Set the timezone
   community.general.timezone:
     name: "{{ os_base_timezone }}"
@@ -29,6 +34,7 @@
     content: |
       # Managed by Ansible (os_base)
       $nrconf{restart} = 'l';
+  when: "'needrestart' in os_base_packages"   # skip cleanly when a consumer trims it out
 
 - name: Manage /etc/hosts
   ansible.builtin.template:

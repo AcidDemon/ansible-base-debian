@@ -1,5 +1,10 @@
 ---
 os_base_timezone: Etc/UTC
+# Optional hostname management. Empty (default) = leave the hostname alone and put
+# inventory_hostname_short on 127.0.1.1 (backward-compatible). Set os_base_hostname to
+# set the system hostname; set os_base_fqdn to also put the FQDN on 127.0.1.1.
+os_base_hostname: ""
+os_base_fqdn: ""
 os_base_packages:
   - nftables
   - ca-certificates
