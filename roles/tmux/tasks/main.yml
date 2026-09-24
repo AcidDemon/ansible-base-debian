@@ -1,4 +1,9 @@
 ---
+- name: Ensure tmux is installed
+  ansible.builtin.apt:
+    name: tmux
+    state: present
+
 - name: Ensure ~/.local/bin exists
   ansible.builtin.file:
     path: "{{ item.home }}/.local/bin"

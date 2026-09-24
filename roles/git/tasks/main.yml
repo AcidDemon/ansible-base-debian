@@ -1,4 +1,9 @@
 ---
+- name: Ensure git is installed
+  ansible.builtin.apt:
+    name: git
+    state: present
+
 - name: Deploy .gitconfig
   ansible.builtin.template:
     src: gitconfig.j2
